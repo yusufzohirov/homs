@@ -30,6 +30,7 @@ type Props = {
   onDelete: (id: number) => void;
 };
 
+
 export function TableDemo({
   data,
   onEdit,
