@@ -1,48 +1,61 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { Button } from "./ui/button"
 
 export type User = {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
-  city: string;
-};
+  id: number
+  name: string
+  email: string
+  role: string
+  city: string
+}
 
 type CardImageProps = {
-  data: User;
-  onEdit: (data: User) => void;
-  onDelete: (id: number) => void;
-};
+  data: User[]
+  onDelete: (id: number) => void
+  onEdit: (user: User) => void
+}
 
-export function CardImage({ data, onEdit, onDelete }: CardImageProps) {
+export function CardImage({ data, onDelete, onEdit }: CardImageProps) {
   return (
-    <Card>
-      <CardHeader>
-        <CardAction>
-          <Badge variant="secondary">{data.role}</Badge>
-        </CardAction>
-        <CardTitle>{data.name}</CardTitle>
-        <CardDescription>
-          {data.email} · {data.city}
-        </CardDescription>
-      </CardHeader>
-      <CardFooter className="gap-2">
-        <Button variant="outline" onClick={() => onEdit(data)}>
-          Edit
-        </Button>
-        <Button variant="destructive" onClick={() => onDelete(data.id)}>
-          Delete
-        </Button>
-      </CardFooter>
-    </Card>
-  );
+    <Table>
+      <TableCaption>Список пользователей</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Имя</TableHead>
+          <TableHead>Электронная почта</TableHead>
+          <TableHead>Роль</TableHead>
+          <TableHead>Город</TableHead>
+          <TableHead>Действия</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {data.map((user) => (
+          <TableRow key={user.id}>
+            <TableCell>{user.name}</TableCell>
+            <TableCell>{user.email}</TableCell>
+            <TableCell>{user.role}</TableCell>
+            <TableCell>{user.city}</TableCell>
+            <TableCell>
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" onClick={() => onEdit(user)}>
+                  Изменить
+                </Button>
+                <Button type="button" variant="destructive" onClick={() => onDelete(user.id)}>
+                  Удалить
+                </Button>
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  )
 }
