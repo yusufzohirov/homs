@@ -1,12 +1,11 @@
-import TodoPage from "./components/pages/TodoPage"
-import TodoPage2 from "./components/pages/TodoPage2"
+import React from 'react'
+import Home from './components/pages/Home'
 
 function App() {
   return (
-    <main className="space-y-12 p-6">
-      <TodoPage />
-      <TodoPage2 />
-    </main>
+    <div>
+      <Home/>
+    </div>
   )
 }
 
