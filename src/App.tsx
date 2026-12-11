@@ -1,10 +1,10 @@
 import React from 'react'
-import Home from './components/pages/Home'
+import Atoms from './components/pages/Atoms'
 
 function App() {
   return (
     <div>
-      <Home/>
+      <Atoms/>
     </div>
   )
 }
