@@ -1,10 +1,9 @@
-import React from 'react'
-import Atoms from './components/pages/Atoms'
-
+import  { lazy } from 'react'
+const All = lazy(() => import('./exam/All'))
 function App() {
   return (
     <div>
-      <Atoms/>
+      <All/>
     </div>
   )
 }
