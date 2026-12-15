@@ -1,9 +1,9 @@
-import  { lazy } from 'react'
-const All = lazy(() => import('./exam/All'))
+import QuaryTodos from "./components/pages/QuaryTodos"
+
 function App() {
   return (
     <div>
-      <All/>
+  <QuaryTodos/>
     </div>
   )
 }
