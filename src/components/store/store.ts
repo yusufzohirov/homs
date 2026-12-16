@@ -1,14 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit'
-import { usersApi } from '../reducers/user'
-import { todosApi } from '../reducers/user'
+import { todosApi, userApi } from '../pages/QuaryTodos'
 
 export const store = configureStore({
   reducer: {
-    [usersApi.reducerPath]: usersApi.reducer,
     [todosApi.reducerPath]: todosApi.reducer,
+    [userApi.reducerPath]: userApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
-      .concat(usersApi.middleware)
-      .concat(todosApi.middleware),
+      .concat(todosApi.middleware).concat(userApi.middleware)
 })

@@ -1,9 +1,9 @@
-import QuaryTodos from "./components/pages/QuaryTodos"
+import Home from "./components/pages/Home"
 
 function App() {
   return (
     <div>
-  <QuaryTodos/>
+      <Home/>
     </div>
   )
 }

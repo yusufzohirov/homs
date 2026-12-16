@@ -1,118 +1,193 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import type { RootState } from "../store/store";
-import { addData, deleteData, getData, getUsers, editData } from "../api/api";
+import { useState } from "react";
+import {
+  useAddTodoMutation,
+  useDleteTodosMutation,
+  useEditTodoMutation,
+  useGetTodosQuery,
+  useGetUserQuery,
+} from "./QuaryTodos";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
+import { Dialog, DialogContent } from "../ui/dialog";
+import { useForm } from "react-hook-form";
 
-const App = () => {
-  const dispatch = useDispatch();
-  const { data, users } = useSelector((state: RootState) => state.todo);
+function Home() {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const { data, refetch } = useGetTodosQuery({ page, pageSize });
+  const [deletTodos] = useDleteTodosMutation();
+  const [dialog, setDialog] = useState(false);
+  const { data: usersData } = useGetUserQuery(null);
+  const { register, handleSubmit, reset } = useForm();
 
-  const [editId, setEditId] = useState(null);
-  const [editName, setEditName] = useState("");
-  const [editDescription, setEditDescription] = useState("");
-  const [editUserId, setEditUserId] = useState("");
+  const [idx, setIdx] = useState(null);
+  const [uptodos] = useEditTodoMutation();
+  const [addTodo] = useAddTodoMutation();
 
-  useEffect(() => {
-    dispatch(getData());
-    dispatch(getUsers());
-  }, [dispatch]);
-
- const handleSubmit = (e)=>{
-  e.preventDefault()
-
-  const formData = new FormData()
-  formData.append('images', e.target.images.files[0])
-  formData.append('name', e.target.name.value)
-  formData.append('description', e.target.description.value)
-  formData.append('userId', e.target.userId.value)
-  dispatch(addData(formData))
-}
-
-  const handleEdit = (e) => {
-    setEditId(e.id);
-    setEditName(e.name );
-    setEditDescription((e.description));
-    setEditUserId(String((e.userId)));
+  const ondelete = async (id: number) => {
+    await deletTodos(id);
+    refetch();
   };
 
-   const handleUpdate = (e) => {
-  }
+  const onSubmit = async (obj: any) => {
+    try {
+      if (idx === null) {
+        const formData = new FormData();
+
+        const file = obj.images?.[0];
+        if (file) {
+          formData.append("images", file);
+        }
+        formData.append("name", obj.name);
+        formData.append("description", obj.description);
+        formData.append("isCompleted", obj.isCompleted);
+        formData.append("priority", obj.priority);
+        formData.append("dueDate", obj.dueDate);
+        formData.append("userId", obj.userId);
+
+        await addTodo(formData).unwrap();
+      } else {
+        const todo = {
+          name: obj.name,
+          description: obj.description,
+          isCompleted: obj.isCompleted === "true",
+          priority: obj.priority,
+          dueDate: obj.dueDate || null,
+          userId: Number(obj.userId),
+        };
+
+        await uptodos({ id: idx, todo }).unwrap();
+      }
+
+      setDialog(false);
+      setIdx(null);
+      reset();
+    } catch (error) {
+      console.log("server error", error);
+    }
+  };
+
+  const openNew = () => {
+    setIdx(null);
+    reset();
+    setDialog(true);
+  };
+
+  const openEdit = (todo: any) => {
+    setIdx(todo.id);
+    reset({
+      name: todo.name,
+      description: todo.description,
+      isCompleted: String(todo.isCompleted),
+      priority: todo.priority,
+      dueDate: todo.dueDate,
+      userId: String(todo.userId),
+    });
+    setDialog(true);
+  };
 
   return (
     <div>
-      <h1>Users</h1>
+      <div className="flex w-150 gap-10 p-10">
+        <Button onClick={openNew}>New Add</Button>
+        <Input placeholder="serched..." />
 
-    
-
-      <form onSubmit={handleSubmit}>
-        <input type="file" name="images" />
-        <input type="text" name="name" placeholder="Name" />
-        <input type="text" name="description" placeholder="Description" />
-
-        <select name="userId" defaultValue="">
-          <option value="" >
-            Select user
-          </option>
-          {users.map((user) => (
-            <option key={user.id} value={user.id}>
-              {user.name}
-            </option>
+        <Dialog open={dialog} onOpenChange={setDialog}>
+          <DialogContent>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <Input
+                {...register("images", { required: idx === null })}
+                type="file"
+              />
+              <Input {...register("name")} placeholder="name" />
+              <Input {...register("description")} placeholder="description" />
+              <select {...register("isCompleted")}>
+                <option value="false">Not completed</option>
+                <option value="true">Completed</option>
+              </select>
+              <select {...register("priority")}>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+              <Input
+                {...register("dueDate")}
+                placeholder="dueDate"
+                type="date"
+              />
+              <Input
+                {...register("updatedAt")}
+                placeholder="updatedAt"
+                type="date"
+              />
+              <select {...register("userId", { required: true })}>
+                <option value="">Choose user</option>
+                {usersData?.data?.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name}
+                  </option>
+                ))}
+              </select>
+              <button type="submit">Submit</button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+      <Table>
+        <TableCaption>Todos</TableCaption>
+        <TableHeader>
+          <TableRow>
+            <TableHead>images</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>description</TableHead>
+            <TableHead>Completed</TableHead>
+            <TableHead>priority</TableHead>
+            <TableHead>dueDate</TableHead>
+            <TableHead>updatedAt</TableHead>
+            <TableHead>userId</TableHead>
+            <TableHead>Action</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {data?.data?.map((e) => (
+            <TableRow key={e.id}>
+              <TableCell>
+                {e.images?.map((img) => (
+                  <img src={img.url} width={40} />
+                ))}
+              </TableCell>
+              <TableCell>{e.name}</TableCell>
+              <TableCell>{e.description}</TableCell>
+              <TableCell>
+                {e.isCompleted ? "Completed" : "Not completed"}
+              </TableCell>
+              <TableCell>{e.priority}</TableCell>
+              <TableCell>{e.dueDate}</TableCell>
+              <TableCell>{e.updatedAt}</TableCell>
+              <TableCell>{e.userId}</TableCell>
+              <TableCell>
+                <Button onClick={() => ondelete(e.id)}>Dlete</Button>
+                <Button onClick={() => openEdit(e)}>Edit</Button>
+              </TableCell>
+            </TableRow>
           ))}
-        </select>
-
-        <button type="submit">Add</button>
-      </form>
-
-
-
-        {editId !== null && (
-        <form onSubmit={handleUpdate}>
-          <input type="file" name="images" />
-
-          <input
-            type="text"
-            value={editName}
-            onChange={(e) => setEditName(e.target.value)}
-            placeholder="Name"
-          />
-
-          <input
-            type="text"
-            value={editDescription}
-            onChange={(e) => setEditDescription(e.target.value)}
-            placeholder="Description"
-          />
-
-          <select
-            value={editUserId}
-            onChange={(e) => setEditUserId(e.target.value)}
-          >
-            <option value="">Select user</option>
-            {users.map((el) => (
-              <option key={el.id} value={el.id}>
-                {el.name}
-              </option>
-            ))}
-          </select>
-
-          <button type="submit">Save Edit</button>
-          <button type="button" onClick={() => setEditId(null)}>
-            Cancel
-          </button>
-        </form>
-      )}
-
-      {data.map((e) => (
-        <div key={e.id}>
-          <h2>{e.name}</h2>
-          <button onClick={() => dispatch(deleteData(e.id) as any)}>
-            Delete
-          </button>
-          <button onClick={() => handleEdit(e)}>Edit</button>
-        </div>
-      ))}
+        </TableBody>
+        <TableFooter>
+          <TableRow></TableRow>
+        </TableFooter>
+      </Table>
     </div>
   );
-};
+}
 
-export default App;
+export default Home;
